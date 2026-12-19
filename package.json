@@ -16,9 +16,9 @@
     "check": "npm run test && npm run test:e2e"
   },
   "devDependencies": {
-    "@bitwarden/cli": "^2026.11.1",
+    "@bitwarden/cli": "^2026.11.2",
     "@noble/hashes": "^2.5.0",
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "^1.66.0"
   },
   "repository": {
     "type": "git",
