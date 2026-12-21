@@ -69,8 +69,8 @@ function makeCertificate(dir) {
   return join(dir, "cert.pem");
 }
 
-// Node's global fetch cannot be pointed at a CA at runtime, so the two calls
-// that have to trust the throwaway certificate go through node:https directly.
+// Node's global fetch cannot be pointed at a CA at runtime, so the calls that
+// have to trust the throwaway certificate go through node:https directly.
 function httpsRequest(url, { method = "GET", body, ca, headers = {} } = {}) {
   return new Promise((resolve, reject) => {
     const req = request(url, {
@@ -182,6 +182,11 @@ async function register(ca, name) {
   }
 }
 
+// Since 1.38.0 Vaultwarden, like Bitwarden, refuses a login without a client
+// version, and it leaves SSH keys out of the sync answer for clients that do
+// not say they are new enough to know the type.
+const CLIENT_HEADERS = { "Bitwarden-Client-Name": "cli", "Bitwarden-Client-Version": "2026.10.1" };
+
 async function accessToken(ca, name = "first") {
   const { email, masterPasswordHash } = credentials(name);
   const form = new URLSearchParams({
@@ -191,7 +196,7 @@ async function accessToken(ca, name = "first") {
   }).toString();
   const res = await httpsRequest(`${SERVER}/identity/connect/token`, {
     method: "POST", body: form, ca,
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { "Content-Type": "application/x-www-form-urlencoded", ...CLIENT_HEADERS },
   });
   if (res.status !== 200) throw new Error(`token failed: HTTP ${res.status} ${res.body}`);
   return JSON.parse(res.body).access_token;
@@ -280,10 +285,6 @@ async function createOrganization(ca, token) {
   });
   return { id: org.id, key, collectionId };
 }
-
-// Vaultwarden leaves SSH keys out of the sync answer for clients that do not
-// say they are new enough to know the type, so the snapshot has to say it.
-const CLIENT_HEADERS = { "Bitwarden-Client-Name": "cli", "Bitwarden-Client-Version": "2026.10.1" };
 
 async function takeSnapshot(ca, tokens) {
   const get = async (token, path) => {

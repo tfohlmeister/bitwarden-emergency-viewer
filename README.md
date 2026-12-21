@@ -82,8 +82,9 @@ one and documents the format:
 
 `salt`, the KDF and `userKey` come from `userDecryption.masterPasswordUnlock`
 of each account's sync answer, `privateKey` and the organization keys from its
-`profile`. Fetch it with a `Bitwarden-Client-Version` header: Vaultwarden
-leaves SSH keys out for clients that do not announce a version that knows them.
+`profile`. Send a `Bitwarden-Client-Version` header on the login and on the
+sync: since 1.38.0 Vaultwarden refuses a login without one, and it leaves SSH
+keys out for clients that do not announce a version that knows them.
 
 Version 1, a single account with its personal vault at the top level (no
 `accounts`, no `organizations`), still opens.
